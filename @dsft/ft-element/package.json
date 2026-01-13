@@ -1,0 +1,30 @@
+{
+  "name": "@dsft/ft-element",
+  "version": "2.1.1",
+  "author": "shirley.noel@francetravail.fr",
+  "license": "MIT",
+  "main": "dist/ft-element.js",
+  "types": "types/ft-element.d.ts",
+  "type": "module",
+  "files": [
+    "dist/",
+    "types/"
+  ],
+  "scripts": {
+    "build": "node build.cjs --entryFile=ft-element.ts",
+    "build:prod": "node build.cjs --entryFile=ft-element.ts --prod",
+    "build:types": "tsc src/ft-element.ts --declaration --declarationDir ./types --emitDeclarationOnly --skipLibCheck --target es2022 --moduleResolution bundler",
+    "test": "npm run build && vitest --environment=happy-dom --coverage",
+    "test:ci": "npm run build && vitest run --environment=happy-dom",
+    "publish:prod": "npm run test:ci && npm run build:prod && npm run build:types && npm publish"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.0.7",
+    "esbuild": "0.23.1",
+    "esbuild-minify-templates": "^0.11.0",
+    "happy-dom": "^17.1.8",
+    "prettier": "3.4.2",
+    "vitest": "^3.0.7",
+    "@dsft/ft-utils": "^1.0.0"
+  }
+}
