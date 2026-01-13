@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FT WebReader - Test</title>
+
+    <!-- Design System CSS -->
+    <link href="https://cdn.francetravail.fr/studio/design-system/css/styles.css" rel="stylesheet">
+
+    <!-- FT Autoloader - Load before component -->
+    <script src="https://cdn.francetravail.fr/webco/v1/ft-autoloader.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .demo-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>TEST</h1>
+
+    <main>
+        <div class="demo-section">
+            <p>Demo</p>
+            <p>Contactée en début de matinée, la SNCF indique qu'il n'y a « pas d'alerte spécifique à cette heure. » « Des interruptions de circulation sont toujours en cours dans le secteur de Saintes (Charente-Maritime) », avec une reprise envisagée du trafic dans cette zone « jeudi matin, selon les conditions climatiques. »
+
+Sont toujours en place la réduction de vitesse sur les lignes à grande vitesse et des « stop circulation » (interdiction de circuler) des trains électriques sur les axes Tours-Saumur et Tours-Poitiers-La Rochelle ce mercredi de 6h à 12h, en raison de possibles pluies verglaçantes.</p>
+            <p>Vous pouvez cliquer sur le bouton lecture pour entendre ce texte. Le lecteur
+               permet également de mettre en pause, d'arrêter la lecture, et de changer la
+               vitesse de lecture.</p>
+        </div>
+    </main>
+
+    <ft-webreader></ft-webreader>
+
+    <!-- Debug: Check if component loads -->
+    <script>
+        console.log("=== PAGE LOADED ===");
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log("=== DOM READY ===");
+            const component = document.querySelector('ft-webreader');
+            console.log("Component element:", component);
+            if (component) {
+                console.log("Component shadow root:", component.shadowRoot);
+                console.log("Component class:", component.constructor.name);
+            }
+            console.log("Custom element defined?", customElements.get('ft-webreader'));
+        });
+
+        // Check when module loads
+        setTimeout(() => {
+            console.log("=== AFTER MODULE LOAD ===");
+            console.log("Custom element defined?", customElements.get('ft-webreader'));
+            const component = document.querySelector('ft-webreader');
+            if (component) {
+                console.log("Has _initHTMLRefs method?", typeof component._initHTMLRefs);
+                console.log("Play button in shadow:", component.shadowRoot?.querySelector('#btn-play'));
+            }
+        }, 1000);
+    </script>
+
+    <!-- Load component and patch CDN_URL -->
+    <script>
+        // Intercept link creation to fix %CDN_URL% placeholder in Shadow DOM
+        (function() {
+            const originalCreateElement = document.createElement.bind(document);
+            document.createElement = function(tagName, options) {
+                const element = originalCreateElement(tagName, options);
+
+                if (tagName.toLowerCase() === 'link') {
+                    // Intercept href setter
+                    const descriptor = Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype, 'href');
+                    Object.defineProperty(element, 'href', {
+                        set: function(value) {
+                            if (typeof value === 'string' && value.includes('%CDN_URL%')) {
+                                value = value.replace('%CDN_URL%', 'https://cdn.francetravail.fr');
+                            }
+                            descriptor.set.call(this, value);
+                        },
+                        get: function() {
+                            return descriptor.get.call(this);
+                        },
+                        configurable: true
+                    });
+                }
+
+                return element;
+            };
+        })();
+    </script>
+
+    <script type="module">
+        console.log("=== MODULE LOADING ===");
+        await import('./dist/ft-webreader.js');
+        console.log("=== MODULE LOADED ===");
+        console.log("Custom element registered:", customElements.get('ft-webreader'));
+    </script>
+</body>
+</html>

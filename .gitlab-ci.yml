@@ -1,0 +1,28 @@
+include:
+  - project: composants-pe-communs/cicd/deploiement
+    ref: master
+    file: deploiement.yml
+
+default:
+  tags:
+    - composants-pe-communs
+
+stages:
+  - build
+  - deploy-dev
+  - deploy-recette
+  - deploy-preprod
+  - deploy-pri-pms
+  - deploy-production
+
+build:
+  stage: build
+  image: node:lts
+  script:
+    - npm config set registry "http://artefact-repo.pole-emploi.intra/artifactory/api/npm/npm-public"
+    - npm ci
+    - npm run test:ci
+    - npm run build:prod
+  artifacts:
+    paths:
+      - dist/ft-webreader.js
